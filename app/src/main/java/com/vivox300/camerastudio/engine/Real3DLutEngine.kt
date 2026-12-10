@@ -9,7 +9,6 @@ import java.io.InputStreamReader
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -49,9 +48,9 @@ class Real3DLutEngine(private val context: Context) {
                     val line = rawLine.trim()
                     if (line.isEmpty() || line.startsWith("#")) return@forEachLine
                     if (line.startsWith("LUT_3D_SIZE")) {
-                        lutSize = line.split(Regex("\s+")).lastOrNull()?.toIntOrNull() ?: 0
+                        lutSize = line.split(Regex("\\s+")).lastOrNull()?.toIntOrNull() ?: 0
                     } else if (line[0].isDigit() || line[0] == '-' || line[0] == '.') {
-                        val parts = line.split(Regex("\s+"))
+                        val parts = line.split(Regex("\\s+"))
                         if (parts.size >= 3) {
                             val r = parts[0].toFloatOrNull()
                             val g = parts[1].toFloatOrNull()
@@ -255,7 +254,6 @@ class Real3DLutEngine(private val context: Context) {
 
                     when (preset) {
                         StudioLutPreset.ZEISS_NATURAL -> {
-                            // Faithful ZEISS T* optics: true skin tone, gentle highlight roll-off, crisp micro-contrast
                             r = filmCurve(r, 0.16f)
                             g = filmCurve(g, 0.16f)
                             b = filmCurve(b, 0.16f)
@@ -265,7 +263,6 @@ class Real3DLutEngine(private val context: Context) {
                             b = lum + (b - lum) * sat
                         }
                         StudioLutPreset.ZEISS_TEXTURED -> {
-                            // Vivo X-Series Textured Color: rich deep shadows, slightly matte black point, punchy contrast
                             r = filmCurve(r, 0.34f) * 0.98f + 0.015f * shadowW
                             g = filmCurve(g, 0.34f) * 0.97f + 0.012f * shadowW
                             b = filmCurve(b, 0.34f) * 0.95f + 0.018f * shadowW
@@ -275,7 +272,6 @@ class Real3DLutEngine(private val context: Context) {
                             b = lum + (b - lum) * sat
                         }
                         StudioLutPreset.CINE_TEAL_ORANGE -> {
-                            // Hollywood Teal & Orange 3D matrix: cool cyan-teal shadows + warm golden highlights, skin protected
                             r = filmCurve(r, 0.26f)
                             g = filmCurve(g, 0.24f)
                             b = filmCurve(b, 0.26f)
@@ -285,24 +281,20 @@ class Real3DLutEngine(private val context: Context) {
                             b = b + 0.095f * tealPush - 0.075f * highW - 0.025f * skinWeight
                         }
                         StudioLutPreset.KODAK_PORTRA -> {
-                            // Kodak Portra 400 Film LUT: creamy warm skin, lifted matte shadows, pastel highlight roll-off
                             r = 0.025f + filmCurve(r, 0.18f) * 0.94f + 0.035f * midW + 0.02f * skinWeight
                             g = 0.022f + filmCurve(g, 0.18f) * 0.93f + 0.018f * midW
                             b = 0.030f + filmCurve(b, 0.15f) * 0.87f + 0.020f * shadowW - 0.025f * highW
                         }
                         StudioLutPreset.FUJI_CHROME -> {
-                            // Fujifilm Classic Chrome: cool muted cyans, deep shadow density, documentary tone
                             r = filmCurve(r, 0.28f)
                             g = filmCurve(g, 0.26f)
                             b = filmCurve(b, 0.24f)
-                            // Desaturate greens/blues slightly while keeping warm tones authentic
                             val coolFactor = if (b0 > r0 || g0 > r0) 0.82f else 1.04f
                             r = lum + (r - lum) * coolFactor + 0.015f * highW
                             g = lum + (g - lum) * coolFactor + 0.010f * shadowW
                             b = lum + (b - lum) * (coolFactor * 0.94f) + 0.025f * shadowW
                         }
                         StudioLutPreset.MOODY_NOIR -> {
-                            // Leica-style Monochrome 3D LUT with red-channel portrait skin smoothness
                             val mono = (0.38f * r0 + 0.52f * g0 + 0.10f * b0).coerceIn(0f, 1f)
                             val graded = filmCurve(mono, 0.42f)
                             r = graded
@@ -310,7 +302,6 @@ class Real3DLutEngine(private val context: Context) {
                             b = (graded * 1.015f + 0.008f * shadowW).coerceIn(0f, 1f)
                         }
                         StudioLutPreset.COLOR_POP -> {
-                            // Vibrant subject LUT (background monochrome handled by Portrait Engine)
                             r = filmCurve(r, 0.22f)
                             g = filmCurve(g, 0.22f)
                             b = filmCurve(b, 0.22f)
@@ -331,7 +322,6 @@ class Real3DLutEngine(private val context: Context) {
     }
 
     private fun filmCurve(v: Float, strength: Float): Float {
-        // Filmic smooth S-curve using cosine ease
         val s = 0.5f - 0.5f * cos(v * Math.PI).toFloat()
         return (v * (1f - strength) + s * strength).coerceIn(0f, 1f)
     }
