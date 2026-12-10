@@ -1,0 +1,2 @@
+-keep class com.vivox300.camerastudio.** { *; }
+-keep class com.google.mlkit.** { *; }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">X300 Camera Studio</string>
+    <string name="notif_channel_name">Camera Post-Processing</string>
+    <string name="notif_channel_desc">Shows real-time percentage progress for 3D LUTs, DSLR Portrait Bokeh, and Night/Astro processing</string>
+</resources>
